@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RazerStar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            background: #050505;
+            overflow-x: hidden;
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        /* Animated cyber background */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: 
+                radial-gradient(ellipse at 50% 0%, rgba(0, 255, 136, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 100% 100%, rgba(0, 200, 255, 0.1) 0%, transparent 40%),
+                radial-gradient(ellipse at 0% 100%, rgba(255, 0, 128, 0.1) 0%, transparent 40%),
+                #050505;
+        }
+        
+        /* Scan line effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.1) 0px,
+                rgba(0, 0, 0, 0.1) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+        }
+        
+        /* Grid floor effect */
+        .grid-floor {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            z-index: -1;
+            background: 
+                linear-gradient(to bottom, transparent 0%, rgba(0, 255, 136, 0.03) 100%),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent 0px,
+                    transparent 49px,
+                    rgba(0, 255, 136, 0.1) 49px,
+                    rgba(0, 255, 136, 0.1) 50px
+                ),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent 0px,
+                    transparent 49px,
+                    rgba(0, 255, 136, 0.1) 49px,
+                    rgba(0, 255, 136, 0.1) 50px
+                );
+            transform: perspective(500px) rotateX(60deg);
+            transform-origin: bottom;
+        }
+        
+        /* Floating elements */
+        .float-element {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: #00ff88;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88;
+            animation: floatUp 10s linear infinite;
+            z-index: -1;
+        }
+        
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+        }
+        
+        /* Main card */
+        .cyber-card {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            position: relative;
+            clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px));
+        }
+        
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1) 0%, transparent 50%, rgba(0, 200, 255, 0.1) 100%);
+            pointer-events: none;
+        }
+        
+        .cyber-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            animation: scanLine 3s linear infinite;
+        }
+        
+        @keyframes scanLine {
+            0% { top: 0; opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        /* Corner decorations */
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00ff88;
+        }
+        
+        .corner-tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+        .corner-tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+        .corner-bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+        .corner-br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+        
+        /* Avatar */
+        .avatar-hex {
+            position: relative;
+            width: 140px;
+            height: 140px;
+        }
+        
+        .avatar-hex::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            background: linear-gradient(135deg, #00ff88, #00c8ff, #ff0080, #00ff88);
+            background-size: 300% 300%;
+            animation: borderGradient 4s ease infinite;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+        
+        @keyframes borderGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .avatar-hex img {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+        
+        /* Glitch text effect */
+        .glitch {
+            position: relative;
+            animation: glitch 5s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(-2px, 1px); }
+            92% { transform: translate(2px, -1px); }
+            93% { transform: translate(-1px, 2px); }
+        }
+        
+        /* Neon text */
+        .neon-green {
+            color: #00ff88;
+            text-shadow: 0 0 10px #00ff88, 0 0 20px #00ff88, 0 0 40px #00ff88;
+        }
+        
+        .neon-blue {
+            color: #00c8ff;
+            text-shadow: 0 0 10px #00c8ff, 0 0 20px #00c8ff;
+        }
+        
+        /* Social buttons */
+        .cyber-btn {
+            position: relative;
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .cyber-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .cyber-btn:hover {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            transform: translateX(5px);
+            box-shadow: -5px 0 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        .cyber-btn:hover::before {
+            left: 100%;
+        }
+        
+        /* Stats */
+        .stat-bar {
+            position: relative;
+            height: 4px;
+            background: rgba(0, 255, 136, 0.2);
+            overflow: hidden;
+        }
+        
+        .stat-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00c8ff);
+            animation: fillBar 2s ease forwards;
+        }
+        
+        .stat-bar.bar-1::after { width: 85%; animation-delay: 0.5s; }
+        .stat-bar.bar-2::after { width: 90%; animation-delay: 0.7s; }
+        .stat-bar.bar-3::after { width: 75%; animation-delay: 0.9s; }
+        
+        @keyframes fillBar {
+            from { width: 0; }
+        }
+        
+        /* Fade in */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+        .delay-6 { animation-delay: 0.6s; }
+        .delay-7 { animation-delay: 0.7s; }
+        
+        /* Tags */
+        .cyber-tag {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: #00ff88;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+    <!-- Background Effects -->
+    <div class="cyber-bg"></div>
+    <div class="grid-floor"></div>
+    <div class="scanlines"></div>
+    
+    <!-- Floating particles -->
+    <div class="float-element" style="left: 10%; animation-delay: 0s;"></div>
+    <div class="float-element" style="left: 20%; animation-delay: 2s;"></div>
+    <div class="float-element" style="left: 40%; animation-delay: 4s;"></div>
+    <div class="float-element" style="left: 60%; animation-delay: 1s;"></div>
+    <div class="float-element" style="left: 80%; animation-delay: 3s;"></div>
+    <div class="float-element" style="left: 90%; animation-delay: 5s;"></div>
+    
+    <!-- Main Card -->
+    <div class="cyber-card rounded-lg p-8 md:p-10 max-w-lg w-full relative z-10">
+        <!-- Corner decorations -->
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+        
+        <!-- Status -->
+        <div class="fade-in delay-1 flex justify-center mb-6">
+            <div class="flex items-center gap-2 px-4 py-1 border border-green-500/50 bg-green-500/10">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-green-400 text-sm font-medium tracking-wider uppercase">Online</span>
+            </div>
+        </div>
+        
+        <!-- Avatar -->
+        <div class="fade-in delay-2 flex justify-center mb-6">
+            <div class="avatar-hex">
+                <img src="https://zlatovsky.eu/wp-content/uploads/2024/09/Golden-Spartan-70x50-cm-akrylolej-2024.jpg" alt="RazerStar">
+            </div>
+        </div>
+        
+        <!-- Name -->
+        <div class="fade-in delay-3 text-center mb-2">
+            <h1 class="text-4xl md:text-5xl font-bold neon-green glitch tracking-wider">RAZERSTAR</h1>
+        </div>
+        
+        <!-- Subtitle -->
+        <div class="fade-in delay-3 text-center mb-6">
+            <p class="text-gray-400 text-lg tracking-widest">// BUILDER • CREATOR • CODER //</p>
+        </div>
+        
+        <!-- Bio -->
+        <div class="fade-in delay-4 text-center mb-6 px-4">
+            <p class="text-gray-300 leading-relaxed">
+                15 y/o from the <span class="neon-blue">USA</span> 🇺🇸 I love building, making textures, 
+                and turning foundations into something epic. Making coding simple, one project at a time.
+            </p>
+        </div>
+        
+        <!-- Tags -->
+        <div class="fade-in delay-4 flex justify-center gap-2 mb-8 flex-wrap">
+            <span class="cyber-tag px-3 py-1 text-xs uppercase tracking-wider">🇺🇸 USA</span>
+            <span class="cyber-tag px-3 py-1 text-xs uppercase tracking-wider">Builder</span>
+            <span class="cyber-tag px-3 py-1 text-xs uppercase tracking-wider">Texture Artist</span>
+            <span class="cyber-tag px-3 py-1 text-xs uppercase tracking-wider">Coder</span>
+        </div>
+        
+        <!-- Skills -->
+        <div class="fade-in delay-5 mb-8 space-y-4">
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">BUILDING</span>
+                    <span class="neon-green">85%</span>
+                </div>
+                <div class="stat-bar bar-1"></div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">TEXTURES</span>
+                    <span class="neon-green">90%</span>
+                </div>
+                <div class="stat-bar bar-2"></div>
+            </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="text-gray-400">CODING</span>
+                    <span class="neon-green">75%</span>
+                </div>
+                <div class="stat-bar bar-3"></div>
+            </div>
+        </div>
+        
+        <!-- Social Links -->
+        <div class="space-y-3">
+            <a href="https://discord.com/users/theofficialheadadmin" target="_blank" class="fade-in delay-6 cyber-btn flex items-center gap-4 p-4 rounded block">
+                <div class="w-10 h-10 bg-indigo-900/50 rounded flex items-center justify-center border border-indigo-700">
+                    <i class="fab fa-discord text-lg text-indigo-400"></i>
+                </div>
+                <div class="flex-1">
+                    <span class="font-medium text-white">Discord</span>
+                    <p class="text-gray-500 text-xs">theofficialheadadmin</p>
+                </div>
+                <i class="fas fa-chevron-right text-green-500"></i>
+            </a>
+        </div>
+        
+        <!-- Footer -->
+        <div class="fade-in delay-7 mt-8 text-center">
+            <p class="text-gray-600 text-sm tracking-wider">[ SYSTEM ONLINE ] <span class="neon-green">•</span> 2024</p>
+        </div>
+    </div>
+
+    <script>
+        // Create more floating particles dynamically
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'float-element';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            particle.style.animationDuration = (8 + Math.random() * 4) + 's';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 15000);
+        }
+        
+        setInterval(createParticle, 2000);
+        
+        // Glitch effect on hover
+        const title = document.querySelector('.glitch');
+        title.addEventListener('mouseenter', () => {
+            title.style.animation = 'none';
+            setTimeout(() => {
+                title.style.animation = 'glitch 0.3s infinite';
+            }, 10);
+        });
+        
+        title.addEventListener('mouseleave', () => {
+            title.style.animation = 'glitch 5s infinite';
+        });
+    </script>
+</body>
+</html>
